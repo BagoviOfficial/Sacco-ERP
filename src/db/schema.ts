@@ -1,6 +1,8 @@
 import {
   date,
   index,
+  integer,
+  jsonb,
   numeric,
   pgEnum,
   pgTable,
@@ -15,6 +17,7 @@ export const membershipStatus = pgEnum("membership_status", ["PENDING", "ACTIVE"
 export const vehicleStatus = pgEnum("vehicle_status", ["ACTIVE", "INACTIVE", "SOLD", "UNDER_REPAIR"]);
 export const complianceKind = pgEnum("compliance_kind", ["KENHA_PERMIT", "VEHICLE_INSPECTION", "COMMERCIAL_INSURANCE"]);
 export const reviewStatus = pgEnum("review_status", ["PENDING_REVIEW", "APPROVED", "REJECTED"]);
+export const extractionStatus = pgEnum("extraction_status", ["PENDING_REVIEW", "CONFIRMED", "DISCARDED"]);
 
 export const branches = pgTable("branches", {
   id: uuid("id").defaultRandom().primaryKey(),
@@ -56,6 +59,17 @@ export const memberships = pgTable("memberships", {
   uniqueIndex("memberships_person_uq").on(table.personId),
   uniqueIndex("memberships_member_number_uq").on(table.memberNumber),
   index("memberships_branch_idx").on(table.branchId)
+]);
+
+export const serviceCustomers = pgTable("service_customers", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  personId: uuid("person_id").notNull().references(() => people.id),
+  customerNumber: varchar("customer_number", { length: 40 }).notNull(),
+  status: varchar("status", { length: 20 }).notNull().default("ACTIVE"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow()
+}, (table) => [
+  uniqueIndex("service_customers_person_uq").on(table.personId),
+  uniqueIndex("service_customers_number_uq").on(table.customerNumber)
 ]);
 
 export const parcelStores = pgTable("parcel_stores", {
@@ -128,4 +142,40 @@ export const complianceRecords = pgTable("compliance_records", {
   index("compliance_vehicle_idx").on(table.vehicleId),
   index("compliance_expiry_idx").on(table.expiryDate),
   index("compliance_kind_idx").on(table.kind)
+]);
+
+
+export const complianceDocuments = pgTable("compliance_documents", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  vehicleId: uuid("vehicle_id").notNull().references(() => vehicles.id),
+  complianceRecordId: uuid("compliance_record_id").references(() => complianceRecords.id),
+  documentKind: complianceKind("document_kind").notNull(),
+  originalFileName: varchar("original_file_name", { length: 255 }).notNull(),
+  mimeType: varchar("mime_type", { length: 100 }).notNull(),
+  fileSizeBytes: integer("file_size_bytes").notNull(),
+  storageKey: text("storage_key").notNull(),
+  sha256: varchar("sha256", { length: 64 }).notNull(),
+  uploadedByPersonId: uuid("uploaded_by_person_id").references(() => people.id),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow()
+}, (table) => [
+  uniqueIndex("compliance_documents_storage_key_uq").on(table.storageKey),
+  index("compliance_documents_vehicle_idx").on(table.vehicleId)
+]);
+
+export const ocrExtractions = pgTable("ocr_extractions", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  documentId: uuid("document_id").notNull().references(() => complianceDocuments.id),
+  engine: varchar("engine", { length: 80 }).notNull(),
+  engineVersion: varchar("engine_version", { length: 40 }),
+  extractedText: text("extracted_text"),
+  extractedFields: jsonb("extracted_fields").$type<Record<string, string | null>>().notNull(),
+  confidence: jsonb("confidence").$type<Record<string, number>>(),
+  status: extractionStatus("status").notNull().default("PENDING_REVIEW"),
+  reviewedByPersonId: uuid("reviewed_by_person_id").references(() => people.id),
+  reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
+  corrections: jsonb("corrections").$type<Record<string, string | null>>(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow()
+}, (table) => [
+  index("ocr_extractions_document_idx").on(table.documentId),
+  index("ocr_extractions_status_idx").on(table.status)
 ]);
