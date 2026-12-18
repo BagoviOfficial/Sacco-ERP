@@ -20,7 +20,7 @@ jobs:
         with:
           node-version-file: .nvmrc
       - name: Install dependencies
-        run: npm install
+        run: npm ci
       - name: Generate database migrations
         run: npm run db:generate
       - name: Commit generated migrations and lockfile
