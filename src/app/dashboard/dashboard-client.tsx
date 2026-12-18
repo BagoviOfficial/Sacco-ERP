@@ -34,7 +34,7 @@ export default function DashboardClient() {
       <div className="nav-title">WORKSPACE</div>
       <nav>{links.map(({label,icon:Icon,count}) => <button key={label} disabled={!["Overview","Membership","Parcel stores","Fleet & vehicles","Compliance"].includes(label)} onClick={() => {setActive(label);setOpen(false);if(label==="Membership")router.push("/dashboard/members");else if(label==="Parcel stores")router.push("/dashboard/operations");else if(label==="Fleet & vehicles")router.push("/dashboard/fleet");else if(label==="Compliance")router.push("/dashboard/fleet#compliance");else router.push("/dashboard");}} className={"nav-link " + (active===label?"active":"")}><Icon size={18}/><span>{label}</span>{count && <small>{count}</small>}</button>)}</nav>
       <div className="nav-title admin">ADMINISTRATION</div>
-      <nav><button className="nav-link" disabled><Users size={18}/><span>Staff & access</span></button><button className="nav-link" disabled><Settings2 size={18}/><span>System settings</span></button></nav>
+      <nav><button className="nav-link" onClick={() => {setActive("Staff & access");setOpen(false);router.push("/dashboard/staff");}}><Users size={18}/><span>Staff & access</span></button><button className="nav-link" disabled><Settings2 size={18}/><span>System settings</span></button></nav>
       <div className="side-bottom"><div className="health"><Activity size={17}/><b>System operational</b><p>Core services are running normally.</p><small>● All systems healthy</small></div><div className="credit">POWERED BY <b>BAGOVI TECHNOLOGIES</b></div></div>
     </aside>
     <section className="main">
