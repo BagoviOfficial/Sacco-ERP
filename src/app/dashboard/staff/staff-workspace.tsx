@@ -16,7 +16,7 @@ export default function StaffWorkspace(){
   const [branchId,setBranchId]=useState(""); const [accessRole,setAccessRole]=useState("READ_ONLY");
   const [message,setMessage]=useState(""); const [busy,setBusy]=useState(false);
   const refresh=useCallback(async()=>{const r=await fetch("/api/staff");const j=await r.json();if(r.ok)setData(j);else setMessage(j.error||"Unable to load staff records.");},[]);
-  useEffect(()=>{void refresh();},[refresh]);
+  useEffect(()=>{let active=true;fetch("/api/staff").then(r=>r.json().then(j=>({r,j}))).then(({r,j})=>{if(!active)return;if(r.ok)setData(j);else setMessage(j.error||"Unable to load staff records.");}).catch(()=>{if(active)setMessage("Unable to load staff records.");});return()=>{active=false;};},[]);
   async function create(event:React.FormEvent<HTMLFormElement>){
     event.preventDefault();setBusy(true);setMessage("");
     try{const r=await fetch("/api/staff",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({authUserId:userId,personId,employeeNumber,jobTitle,branchId,accessRole})});const j=await r.json();if(!r.ok)throw new Error(j.error||"Staff profile could not be created.");setMessage("Staff profile created.");setUserId("");setPersonId("");setEmployeeNumber("");setJobTitle("");setBranchId("");setAccessRole("READ_ONLY");await refresh();}
