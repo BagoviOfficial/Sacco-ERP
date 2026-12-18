@@ -3,8 +3,9 @@ import { redirect } from "next/navigation";
 import { asc, desc, eq, isNull } from "drizzle-orm";
 import { auth, assertAuthEnvironment } from "@/lib/auth";
 import { getDatabase } from "@/db";
-import { complianceRecords, people, truckOwners, vehicleOwnerships, vehicles } from "@/db/schema";
+import { complianceDocuments, complianceRecords, ocrExtractions, people, truckOwners, vehicleOwnerships, vehicles } from "@/db/schema";
 import FleetWorkspace from "./fleet-workspace";
+import DocumentWorkspace from "./document-workspace";
 
 export const dynamic = "force-dynamic";
 
@@ -13,7 +14,7 @@ export default async function FleetPage() {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) redirect("/sign-in");
   const db = getDatabase();
-  const [fleet, owners, records] = await Promise.all([
+  const [fleet, owners, records, documents, ownershipHistory, extractions] = await Promise.all([
     db.select({
       id: vehicles.id, registrationNumber: vehicles.registrationNumber, make: vehicles.make,
       model: vehicles.model, vehicleClass: vehicles.vehicleClass, bodyType: vehicles.bodyType,
@@ -35,7 +36,36 @@ export default async function FleetPage() {
       issueDate: complianceRecords.issueDate, effectiveDate: complianceRecords.effectiveDate,
       expiryDate: complianceRecords.expiryDate, reviewStatus: complianceRecords.reviewStatus
     }).from(complianceRecords).innerJoin(vehicles, eq(complianceRecords.vehicleId, vehicles.id))
-      .orderBy(desc(complianceRecords.createdAt)).limit(300)
+      .orderBy(desc(complianceRecords.createdAt)).limit(300),
+    db.select({
+      id: complianceDocuments.id, vehicleId: complianceDocuments.vehicleId,
+      registrationNumber: vehicles.registrationNumber, documentKind: complianceDocuments.documentKind,
+      originalFileName: complianceDocuments.originalFileName, mimeType: complianceDocuments.mimeType,
+      fileSizeBytes: complianceDocuments.fileSizeBytes, sha256: complianceDocuments.sha256,
+      createdAt: complianceDocuments.createdAt
+    }).from(complianceDocuments).innerJoin(vehicles, eq(complianceDocuments.vehicleId, vehicles.id))
+      .orderBy(desc(complianceDocuments.createdAt)).limit(300),
+    db.select({
+      id: vehicleOwnerships.id, vehicleId: vehicleOwnerships.vehicleId,
+      registrationNumber: vehicles.registrationNumber, firstName: people.firstName,
+      lastName: people.lastName, phone: people.phone, startsAt: vehicleOwnerships.startsAt,
+      endsAt: vehicleOwnerships.endsAt, ownershipType: vehicleOwnerships.ownershipType
+    }).from(vehicleOwnerships).innerJoin(vehicles, eq(vehicleOwnerships.vehicleId, vehicles.id))
+      .innerJoin(people, eq(vehicleOwnerships.personId, people.id))
+      .orderBy(desc(vehicleOwnerships.createdAt)).limit(500),
+    db.select({
+      id: ocrExtractions.id, documentId: ocrExtractions.documentId,
+      registrationNumber: vehicles.registrationNumber, documentKind: complianceDocuments.documentKind,
+      originalFileName: complianceDocuments.originalFileName, extractedText: ocrExtractions.extractedText,
+      extractedFields: ocrExtractions.extractedFields, status: ocrExtractions.status,
+      createdAt: ocrExtractions.createdAt
+    }).from(ocrExtractions).innerJoin(complianceDocuments, eq(ocrExtractions.documentId, complianceDocuments.id))
+      .innerJoin(vehicles, eq(complianceDocuments.vehicleId, vehicles.id))
+      .orderBy(desc(ocrExtractions.createdAt)).limit(200),
+
   ]);
-  return <FleetWorkspace fleet={fleet} owners={owners} records={records}/>;
+  return <>
+    <FleetWorkspace fleet={fleet} owners={owners} records={records} ownershipHistory={ownershipHistory}/>
+    <DocumentWorkspace fleet={fleet.map(v=>({id:v.id,registrationNumber:v.registrationNumber}))} documents={documents} extractions={extractions}/>
+  </>;
 }

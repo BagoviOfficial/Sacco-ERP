@@ -43,7 +43,7 @@ export async function POST(request: Request) {
   const parsed = schema.safeParse(payload);
   if (!parsed.success) return NextResponse.json({ error: "Check the vehicle details and select a registered truck owner.", fields: parsed.error.flatten().fieldErrors }, { status: 422 });
 
-  const registrationNumber = parsed.data.registrationNumber.toUpperCase().replace(/[\\s-]+/g, "");
+  const registrationNumber = parsed.data.registrationNumber.toUpperCase().replace(/[\s-]+/g, "");
   try {
     const result = await getDatabase().transaction(async (tx) => {
       const [owner] = await tx.select({ id: truckOwners.id, personId: truckOwners.personId })

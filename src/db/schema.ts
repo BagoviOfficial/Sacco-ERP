@@ -19,6 +19,8 @@ export const vehicleStatus = pgEnum("vehicle_status", ["ACTIVE", "INACTIVE", "SO
 export const complianceKind = pgEnum("compliance_kind", ["KENHA_PERMIT", "VEHICLE_INSPECTION", "COMMERCIAL_INSURANCE"]);
 export const reviewStatus = pgEnum("review_status", ["PENDING_REVIEW", "APPROVED", "REJECTED"]);
 export const extractionStatus = pgEnum("extraction_status", ["PENDING_REVIEW", "CONFIRMED", "DISCARDED"]);
+export const reminderChannel = pgEnum("reminder_channel", ["SMS", "WHATSAPP"]);
+export const reminderStatus = pgEnum("reminder_status", ["PENDING", "SENT", "FAILED"]);
 
 export const branches = pgTable("branches", {
   id: uuid("id").defaultRandom().primaryKey(),
@@ -131,10 +133,13 @@ export const vehicles = pgTable("vehicles", {
   vehicleClass: varchar("vehicle_class", { length: 80 }),
   bodyType: varchar("body_type", { length: 80 }),
   status: vehicleStatus("status").notNull().default("ACTIVE"),
+  qrTokenHash: varchar("qr_token_hash", { length: 64 }),
+  qrTokenIssuedAt: timestamp("qr_token_issued_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow()
 }, (table) => [
-  uniqueIndex("vehicles_registration_normalized_uq").on(table.registrationNumberNormalized)
+  uniqueIndex("vehicles_registration_normalized_uq").on(table.registrationNumberNormalized),
+  uniqueIndex("vehicles_qr_token_hash_uq").on(table.qrTokenHash)
 ]);
 
 export const vehicleOwnerships = pgTable("vehicle_ownerships", {
@@ -274,4 +279,22 @@ export const staffProfiles = pgTable("staff_profiles", {
   uniqueIndex("staff_profiles_person_uq").on(table.personId),
   uniqueIndex("staff_profiles_employee_number_uq").on(table.employeeNumber),
   index("staff_profiles_branch_idx").on(table.branchId)
+]);
+
+
+export const complianceReminders = pgTable("compliance_reminders", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  complianceRecordId: uuid("compliance_record_id").notNull().references(() => complianceRecords.id),
+  channel: reminderChannel("channel").notNull(),
+  recipient: varchar("recipient", { length: 120 }).notNull(),
+  message: text("message").notNull(),
+  scheduledFor: date("scheduled_for").notNull(),
+  status: reminderStatus("status").notNull().default("PENDING"),
+  providerReference: varchar("provider_reference", { length: 160 }),
+  sentAt: timestamp("sent_at", { withTimezone: true }),
+  lastError: text("last_error"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow()
+}, (table) => [
+  uniqueIndex("compliance_reminders_record_channel_date_uq").on(table.complianceRecordId, table.channel, table.scheduledFor, table.recipient),
+  index("compliance_reminders_status_idx").on(table.status, table.scheduledFor)
 ]);

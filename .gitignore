@@ -9,3 +9,6 @@ coverage
 *.log
 .DS_Store
 .vercel
+
+# Private compliance document storage
+.private-documents/
