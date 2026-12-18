@@ -87,6 +87,19 @@ export const parcelStores = pgTable("parcel_stores", {
   index("parcel_stores_branch_idx").on(table.branchId)
 ]);
 
+export const parcelStoreOwners = pgTable("parcel_store_owners", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  storeId: uuid("store_id").notNull().references(() => parcelStores.id),
+  personId: uuid("person_id").notNull().references(() => people.id),
+  ownershipRole: varchar("ownership_role", { length: 40 }).notNull().default("OWNER"),
+  startsAt: date("starts_at"),
+  endsAt: date("ends_at"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow()
+}, (table) => [
+  uniqueIndex("parcel_store_owners_store_person_uq").on(table.storeId, table.personId),
+  index("parcel_store_owners_person_idx").on(table.personId)
+]);
+
 export const storeOperators = pgTable("store_operators", {
   id: uuid("id").defaultRandom().primaryKey(),
   storeId: uuid("store_id").notNull().references(() => parcelStores.id),
@@ -95,6 +108,18 @@ export const storeOperators = pgTable("store_operators", {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow()
 }, (table) => [
   uniqueIndex("store_operators_store_person_uq").on(table.storeId, table.personId)
+]);
+
+export const truckOwners = pgTable("truck_owners", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  personId: uuid("person_id").notNull().references(() => people.id),
+  ownerNumber: varchar("owner_number", { length: 40 }).notNull(),
+  ownerType: varchar("owner_type", { length: 40 }).notNull().default("INDIVIDUAL"),
+  status: varchar("status", { length: 20 }).notNull().default("ACTIVE"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow()
+}, (table) => [
+  uniqueIndex("truck_owners_person_uq").on(table.personId),
+  uniqueIndex("truck_owners_number_uq").on(table.ownerNumber)
 ]);
 
 export const vehicles = pgTable("vehicles", {
