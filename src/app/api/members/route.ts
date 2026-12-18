@@ -135,9 +135,12 @@ export async function POST(request: Request) {
     }
     return NextResponse.json({ member: created.membership }, { status: 201 });
   } catch (error) {
-    const code = (error as { code?: string }).code;
-    if (code === "23505") {
+    const databaseError = error as { code?: string; constraint?: string };
+    if (databaseError.code === "23505" && databaseError.constraint === "memberships_member_number_uq") {
       return NextResponse.json({ error: "That member number is already in use." }, { status: 409 });
+    }
+    if (databaseError.code === "23505" && databaseError.constraint === "memberships_person_uq") {
+      return NextResponse.json({ error: "This person already has a membership record." }, { status: 409 });
     }
     return NextResponse.json({ error: "The member could not be registered. Please try again." }, { status: 500 });
   }

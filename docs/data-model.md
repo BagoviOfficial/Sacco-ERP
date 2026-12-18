@@ -2,7 +2,7 @@
 
 ## Entities
 - Person: canonical identity and contact details.
-- UserAccount: login identity, optionally linked to a Person.
+- AuthUser: staff login identity, email and authentication role.\n- StaffProfile: links an AuthUser to a Person, employee number, job title and branch.
 - Membership: optional SACCO membership linked to Person; member number, category, branch and status.
 - Branch: SACCO branch.
 - ParcelStore: store/business record linked to a branch.
@@ -16,7 +16,7 @@
 - OCRExtraction: extracted fields, engine/version, confidence where available, review state and corrections.
 - Invoice, InvoiceLine and Payment: service charges and settlement records.
 - Notification and NotificationAttempt: template, recipient, schedule, provider and delivery result.
-- UserRole and Permission: access control.
+- UserRole and Permission: granular access control (planned; initial authentication currently uses administrator/user roles).
 - AuditEvent: actor, action, target, timestamp and safe metadata.
 - SystemSetting and ConfigurationHistory: typed settings and change history.
 

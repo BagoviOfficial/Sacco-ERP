@@ -15,7 +15,7 @@
 | Admin dashboard | Kiranism Next Shadcn Dashboard Starter v2 | MIT; selected as dashboard foundation |
 | UI primitives | shadcn/ui + Base UI | Open source; use required components only |
 | Icons | Lucide React 1.94.0 | ISC |
-| Database | PostgreSQL | PostgreSQL Licence |
+| Database | PostgreSQL | PostgreSQL Licence |\n| Framework | Next.js 16.5.3 | MIT; Active LTS line |\n| UI runtime | React / React DOM 19.3.1 | MIT |\n| Runtime | Node.js 26 LTS | MIT |\n| Type checking | TypeScript 6.0.3 | Apache-2.0; pinned for Next ESLint compatibility |\n| Validation | Zod 4.6.7 | MIT |\n| Auth adapter | Better Auth / Drizzle Adapter 1.7.30 | MIT |\n| PostgreSQL driver | pg 8.23.1 | MIT |
 | ORM | Drizzle ORM 0.45 stable line | Apache-2.0; use stable 0.x, not release candidates |
 | Authentication | Better Auth | MIT; verify framework support and advisories at integration |
 | OCR engine | Tesseract 5.5.5 CLI | Apache-2.0; maintained native engine |
