@@ -5,15 +5,16 @@ One Next.js App Router application, one PostgreSQL database and clearly separate
 
 ## Technology direction
 - Next.js 16 Active LTS, stable patch only
-- React 19, TypeScript and Node.js 24 LTS
+- React 19, TypeScript and Node.js 26 Active LTS
 - PostgreSQL
 - Drizzle ORM and drizzle-kit
 - Zod validation
 - Better Auth, subject to compatibility and security review
 - shadcn/ui with Base UI primitives and Tailwind CSS 4
 - Kiranism Next Shadcn Dashboard Starter as the MIT-licensed dashboard foundation
-- ExcelJS for XLSX import/export
-- Tesseract.js for image OCR and PDF.js for searchable PDF text extraction
+- Spreadsheet library selected after a current maintenance/licence review
+- Tesseract OCR engine 5.5.5 installed as a server utility
+- PDF.js for text extraction from searchable PDFs; Poppler utilities may render scanned PDFs for Tesseract
 - QRCode library for QR generation
 - Provider adapters for M-Pesa, SMS and WhatsApp
 
