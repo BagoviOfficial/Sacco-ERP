@@ -4,11 +4,44 @@ import { eq, or } from "drizzle-orm";
 import { z } from "zod";
 import { auth, assertAuthEnvironment } from "@/lib/auth";
 import { getDatabase } from "@/db";
-import { people } from "@/db/schema";
+import { authUser, people, staffProfiles } from "@/db/schema";
+
+export type AccessPermission =
+  | "dashboard:read" | "membership:read" | "membership:write"
+  | "operations:read" | "operations:write" | "fleet:read" | "fleet:write"
+  | "compliance:read" | "compliance:write" | "documents:read" | "documents:write"
+  | "finance:read" | "finance:write" | "reports:read" | "staff:manage" | "settings:manage";
+
+const ROLE_PERMISSIONS: Record<string, AccessPermission[]> = {
+  SUPER_ADMIN: ["dashboard:read","membership:read","membership:write","operations:read","operations:write","fleet:read","fleet:write","compliance:read","compliance:write","documents:read","documents:write","finance:read","finance:write","reports:read","staff:manage","settings:manage"],
+  ADMIN: ["dashboard:read","membership:read","membership:write","operations:read","operations:write","fleet:read","fleet:write","compliance:read","compliance:write","documents:read","documents:write","finance:read","finance:write","reports:read"],
+  OPERATIONS: ["dashboard:read","membership:read","membership:write","operations:read","operations:write","fleet:read","fleet:write","reports:read"],
+  COMPLIANCE: ["dashboard:read","fleet:read","compliance:read","compliance:write","documents:read","documents:write","reports:read"],
+  FINANCE: ["dashboard:read","membership:read","finance:read","finance:write","reports:read"],
+  READ_ONLY: ["dashboard:read","membership:read","operations:read","fleet:read","compliance:read","documents:read","finance:read","reports:read"]
+};
+
+export async function getAccessContext() {
+  assertAuthEnvironment();
+  const session = await auth.api.getSession({ headers: await headers() });
+  if (!session) return { session: null, role: null as string | null };
+  const [account] = await getDatabase().select({
+    authRole: authUser.role, staffRole: staffProfiles.accessRole, staffStatus: staffProfiles.status
+  }).from(authUser).leftJoin(staffProfiles, eq(staffProfiles.authUserId, authUser.id))
+    .where(eq(authUser.id, session.user.id)).limit(1);
+  if (account?.authRole === "admin") return { session, role: "SUPER_ADMIN" };
+  if (!account || account.staffStatus !== "ACTIVE" || !account.staffRole) return { session, role: null };
+  return { session, role: account.staffRole };
+}
+
+export async function requirePermission(permission: AccessPermission) {
+  const context = await getAccessContext();
+  if (!context.session || !context.role) return null;
+  return ROLE_PERMISSIONS[context.role]?.includes(permission) ? context.session : null;
+}
 
 export async function requireOperationsSession() {
-  assertAuthEnvironment();
-  return auth.api.getSession({ headers: await headers() });
+  return requirePermission("operations:read");
 }
 
 export const contactSchema = z.object({

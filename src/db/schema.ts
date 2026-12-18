@@ -273,6 +273,7 @@ export const staffProfiles = pgTable("staff_profiles", {
   branchId: uuid("branch_id").references(() => branches.id),
   jobTitle: varchar("job_title", { length: 100 }),
   status: varchar("status", { length: 20 }).notNull().default("ACTIVE"),
+  accessRole: varchar("access_role", { length: 30 }).notNull().default("READ_ONLY"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow()
 }, (table) => [
   uniqueIndex("staff_profiles_auth_user_uq").on(table.authUserId),
