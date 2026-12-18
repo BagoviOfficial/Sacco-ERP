@@ -3,7 +3,7 @@ import { desc, eq } from "drizzle-orm";
 import { z } from "zod";
 import { getDatabase } from "@/db";
 import { branches, parcelStoreOwners, parcelStores, people } from "@/db/schema";
-import { apiError, contactSchema, requireOperationsSession, resolvePerson } from "@/lib/operations";
+import { apiError, contactSchema, requirePermission, resolvePerson } from "@/lib/operations";
 
 const schema = z.object({
   storeCode: z.string().trim().toUpperCase().min(2).max(40),
@@ -15,8 +15,8 @@ const schema = z.object({
 });
 
 export async function GET() {
-  const session = await requireOperationsSession();
-  if (!session) return NextResponse.json({ error: "Unauthorised" }, { status: 401 });
+  const session = await requirePermission("operations:read");
+  if (!session) return NextResponse.json({ error: "Unauthorised or insufficient permissions." }, { status: 403 });
   const rows = await getDatabase().select({
     id: parcelStores.id, storeCode: parcelStores.storeCode, name: parcelStores.name,
     address: parcelStores.address, phone: parcelStores.phone, status: parcelStores.status,
@@ -29,8 +29,8 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
-  const session = await requireOperationsSession();
-  if (!session) return NextResponse.json({ error: "Unauthorised" }, { status: 401 });
+  const session = await requirePermission("operations:write");
+  if (!session) return NextResponse.json({ error: "Unauthorised or insufficient permissions." }, { status: 403 });
   let payload: unknown;
   try { payload = await request.json(); } catch { return NextResponse.json({ error: "Invalid JSON request." }, { status: 400 }); }
   const parsed = schema.safeParse(payload);
