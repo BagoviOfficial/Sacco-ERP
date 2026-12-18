@@ -11,9 +11,7 @@ export function getDatabase() {
   }
 
   const pool = globalForDatabase.pool ?? new Pool({ connectionString });
-  if (process.env.NODE_ENV !== "production") {
-    globalForDatabase.pool = pool;
-  }
+  globalForDatabase.pool = pool;
 
   return drizzle(pool, { schema });
 }
