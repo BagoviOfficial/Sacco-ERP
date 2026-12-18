@@ -1,8 +1,7 @@
 import { NextResponse } from "next/server";
-import { headers } from "next/headers";
 import { inArray, or } from "drizzle-orm";
 import { readSheet } from "read-excel-file/node";
-import { auth, assertAuthEnvironment } from "@/lib/auth";
+import { requirePermission } from "@/lib/operations";
 import { getDatabase } from "@/db";
 import { branches, memberships, people } from "@/db/schema";
 import {
@@ -13,11 +12,6 @@ import {
 export const runtime = "nodejs";
 const MAX_FILE_BYTES = 5 * 1024 * 1024;
 const MAX_ROWS = 500;
-
-async function requireSession() {
-  assertAuthEnvironment();
-  return auth.api.getSession({ headers: await headers() });
-}
 
 async function checkDatabaseConflicts(rows: MemberImportPreviewRow[]) {
   const validRows = rows.filter((row): row is MemberImportPreviewRow & { data: MemberImportRow } => Boolean(row.data));
@@ -60,8 +54,8 @@ async function checkDatabaseConflicts(rows: MemberImportPreviewRow[]) {
 }
 
 export async function POST(request: Request) {
-  const session = await requireSession();
-  if (!session) return NextResponse.json({ error: "Unauthorised" }, { status: 401 });
+  const session = await requirePermission("membership:write");
+  if (!session) return NextResponse.json({ error: "Unauthorised or insufficient permissions." }, { status: 403 });
 
   if ((request.headers.get("content-type") || "").includes("multipart/form-data")) {
     let form: FormData;

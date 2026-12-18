@@ -1,9 +1,8 @@
 
 import { NextResponse } from "next/server";
-import { headers } from "next/headers";
 import { desc, eq, ilike, or } from "drizzle-orm";
 import { z } from "zod";
-import { auth, assertAuthEnvironment } from "@/lib/auth";
+import { requirePermission } from "@/lib/operations";
 import { getDatabase } from "@/db";
 import { branches, memberships, people } from "@/db/schema";
 
@@ -18,14 +17,9 @@ const memberSchema = z.object({
   branchId: z.string().uuid().optional()
 });
 
-async function requireSession() {
-  assertAuthEnvironment();
-  return auth.api.getSession({ headers: await headers() });
-}
-
 export async function GET(request: Request) {
-  const session = await requireSession();
-  if (!session) return NextResponse.json({ error: "Unauthorised" }, { status: 401 });
+  const session = await requirePermission("membership:read");
+  if (!session) return NextResponse.json({ error: "Unauthorised or insufficient permissions." }, { status: 403 });
 
   const search = new URL(request.url).searchParams.get("q")?.trim();
   const db = getDatabase();
@@ -61,8 +55,8 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  const session = await requireSession();
-  if (!session) return NextResponse.json({ error: "Unauthorised" }, { status: 401 });
+  const session = await requirePermission("membership:write");
+  if (!session) return NextResponse.json({ error: "Unauthorised or insufficient permissions." }, { status: 403 });
 
   let payload: unknown;
   try {
