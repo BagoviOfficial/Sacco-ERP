@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { desc, eq } from "drizzle-orm";
+import { desc, eq, isNull } from "drizzle-orm";
 import { z } from "zod";
 import { getDatabase } from "@/db";
 import { authUser, branches, people, staffProfiles } from "@/db/schema";
@@ -26,7 +26,16 @@ export async function GET() {
   }).from(staffProfiles).innerJoin(authUser, eq(staffProfiles.authUserId, authUser.id))
     .innerJoin(people, eq(staffProfiles.personId, people.id)).leftJoin(branches, eq(staffProfiles.branchId, branches.id))
     .orderBy(desc(staffProfiles.createdAt)).limit(200);
-  return NextResponse.json({ staff: rows });
+  const [users, persons, branchOptions] = await Promise.all([
+    getDatabase().select({ id: authUser.id, name: authUser.name, email: authUser.email })
+      .from(authUser).leftJoin(staffProfiles, eq(staffProfiles.authUserId, authUser.id))
+      .where(isNull(staffProfiles.id)).orderBy(authUser.email).limit(200),
+    getDatabase().select({ id: people.id, firstName: people.firstName, lastName: people.lastName, phone: people.phone })
+      .from(people).orderBy(people.lastName, people.firstName).limit(500),
+    getDatabase().select({ id: branches.id, code: branches.code, name: branches.name })
+      .from(branches).orderBy(branches.name)
+  ]);
+  return NextResponse.json({ staff: rows, unassignedUsers: users, people: persons, branches: branchOptions });
 }
 
 export async function POST(request: Request) {
