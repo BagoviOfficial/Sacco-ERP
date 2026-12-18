@@ -3,6 +3,7 @@ import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import QRCode from "qrcode";
+import Image from "next/image";
 import { ArrowLeft, FileCheck2, Plus, QrCode, Truck } from "lucide-react";
 
 type Vehicle = { id:string; registrationNumber:string; make:string|null; model:string|null; vehicleClass:string|null; bodyType:string|null; status:string; ownerId:string|null; ownerNumber:string|null; ownerFirstName:string|null; ownerLastName:string|null; ownerPhone:string|null };
@@ -26,7 +27,7 @@ export default function FleetWorkspace({fleet,owners,records,ownershipHistory}:{
   const router=useRouter();
   const [vehicle,setVehicle]=useState(emptyVehicle);
   const [record,setRecord]=useState(emptyRecord);
-  const [transfer,setTransfer]=useState({vehicleId:"",truckOwnerId:"",effectiveDate:new Date(Date.now()+86400000).toISOString().slice(0,10)});
+  const [transfer,setTransfer]=useState({vehicleId:"",truckOwnerId:"",effectiveDate:""});
   const [busy,setBusy]=useState("");
   const [error,setError]=useState("");
   const [success,setSuccess]=useState("");
@@ -119,6 +120,6 @@ export default function FleetWorkspace({fleet,owners,records,ownershipHistory}:{
     <section className="ops-list-card" id="compliance"><div className="members-table-head"><div><h2>Compliance register</h2><p>Document dates are recorded for monitoring; approval remains a separate review step.</p></div></div>
       {records.length===0?<div className="members-empty"><FileCheck2 size={24}/><b>No compliance documents recorded</b></div>:<div className="table-scroll"><table className="members-table"><thead><tr><th>Vehicle</th><th>Document</th><th>Reference</th><th>Expiry</th><th>Validity</th><th>Review</th></tr></thead><tbody>{records.map(r=><tr key={r.id}><td><b>{r.registrationNumber}</b></td><td>{kindLabels[r.kind]||r.kind}</td><td>{r.referenceNumber||"—"}</td><td>{r.expiryDate||"—"}</td><td><span className={"member-status "+(dateState(r.expiryDate)==="In date"?"active":dateState(r.expiryDate)==="Expired"?"suspended":"" )}>{dateState(r.expiryDate)}</span></td><td>{r.reviewStatus.replace("_"," ")}</td></tr>)}</tbody></table></div>}
     </section>
-    {qr&&<div className="qr-overlay" role="dialog" aria-modal="true" aria-label="Vehicle QR compliance card"><div className="qr-dialog"><button className="qr-close" onClick={()=>setQr(null)} aria-label="Close">×</button><h2>{qr.registrationNumber} · QR card</h2><p>Scan to view the public vehicle compliance summary.</p><img src={qr.data} alt={"QR compliance card for "+qr.registrationNumber}/><a href={qr.data} download={qr.registrationNumber+"-compliance-qr.png"}>Download QR image</a><small>Issuing a new QR code revokes the previous code for this vehicle.</small><a href={qr.url} target="_blank" rel="noreferrer">Open public verification page</a></div></div>}
+    {qr&&<div className="qr-overlay" role="dialog" aria-modal="true" aria-label="Vehicle QR compliance card"><div className="qr-dialog"><button className="qr-close" onClick={()=>setQr(null)} aria-label="Close">×</button><h2>{qr.registrationNumber} · QR card</h2><p>Scan to view the public vehicle compliance summary.</p><Image src={qr.data} alt={"QR compliance card for "+qr.registrationNumber} width={250} height={250} unoptimized/><a href={qr.data} download={qr.registrationNumber+"-compliance-qr.png"}>Download QR image</a><small>Issuing a new QR code revokes the previous code for this vehicle.</small><a href={qr.url} target="_blank" rel="noreferrer">Open public verification page</a></div></div>}
   </main>;
 }
