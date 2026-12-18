@@ -31,8 +31,20 @@ Dashboard and administration; people and membership; parcel stores; external ser
 
 All production dependencies must be stable, exact-version pinned and licence-reviewed. No canary, beta or experimental packages.
 
+## Local development
+
+1. Install Node.js 26 LTS and PostgreSQL.
+2. Copy `.env.example` to `.env.local` and set `DATABASE_URL`.
+3. Generate `BETTER_AUTH_SECRET` with `openssl rand -base64 32`.
+4. Install packages with `npm install`.
+5. Generate and apply the Drizzle migration with `npm run db:generate` and `npm run db:migrate`.
+6. Create the first administrator with `npm run auth:create-admin -- --email admin@example.com --name "SACCO Administrator"`. The CLI prompts for a password when omitted.
+7. Start the application with `npm run dev`.
+
+Public sign-up is disabled. Administrator accounts must be provisioned deliberately. Keep the database and auth secrets private.
+
 ## Repository status
-The initial Next.js dashboard shell and project documentation have been committed. Dashboard figures are illustrative sample data. Database connectivity, authentication, business workflows and external integrations are not yet implemented. The Kiranism dashboard starter is selected as the open-source design foundation; the current shell is an early project-specific prototype pending full template adoption.
+The initial Next.js dashboard shell and project documentation have been committed. Dashboard figures are illustrative sample data. The Better Auth sign-in foundation and protected dashboard route are now implemented in code. Database migrations still need to be generated and applied; authentication must be verified against a real PostgreSQL instance before production use. Business workflows and external integrations are not yet implemented. The Kiranism dashboard starter is selected as the open-source design foundation; the current shell is an early project-specific prototype pending full template adoption.
 
 See [requirements](docs/requirements.md), [architecture](docs/architecture.md), [dependency policy](docs/dependency-policy.md), [data model](docs/data-model.md) and [roadmap](docs/roadmap.md).
 
