@@ -1,5 +1,9 @@
 name: CI
 
+concurrency:
+  group: sacco-erp-ci-${{ github.ref }}
+  cancel-in-progress: false
+
 on:
   push:
     branches: [main]
@@ -32,7 +36,9 @@ jobs:
           git add package-lock.json drizzle
           if ! git diff --cached --quiet; then
             git commit -m "chore: update dependency lockfile and database migration"
-            git push
+            git fetch origin main
+            git rebase origin/main
+            git push origin HEAD:main
           fi
       - name: Upload generated database artefacts
         uses: actions/upload-artifact@v4
