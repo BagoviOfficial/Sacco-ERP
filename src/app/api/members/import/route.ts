@@ -45,12 +45,13 @@ async function checkDatabaseConflicts(rows: MemberImportPreviewRow[]) {
 
   return rows.map((row) => {
     if (!row.data) return row;
+    const data = row.data;
     const errors = [...row.errors];
-    if (existingMemberNumberSet.has(row.data.memberNumber)) errors.push("This member number is already in use.");
-    if (row.data.branchCode && !branchCodes.has(row.data.branchCode)) errors.push(`Branch code "${row.data.branchCode}" was not found.`);
+    if (existingMemberNumberSet.has(data.memberNumber)) errors.push("This member number is already in use.");
+    if (data.branchCode && !branchCodes.has(data.branchCode)) errors.push(`Branch code "${data.branchCode}" was not found.`);
     const matches = existingPeople.filter((person) =>
-      person.phone === row.data?.phone ||
-      (Boolean(row.data?.email) && person.email?.toLowerCase() === row.data.email.toLowerCase())
+      person.phone === data.phone ||
+      (Boolean(data.email) && person.email?.toLowerCase() === data.email.toLowerCase())
     );
     if (matches.length > 1) errors.push("Contact details match more than one existing person. Review the records first.");
     if (matches.some((person) => memberPersonIds.has(person.id))) errors.push("This person already has a membership record.");
@@ -72,7 +73,7 @@ export async function POST(request: Request) {
     if (file.size === 0 || file.size > MAX_FILE_BYTES) return NextResponse.json({ error: "The workbook must be between 1 byte and 5 MB." }, { status: 413 });
 
     try {
-      const workbookRows = await readSheet(Buffer.from(await file.arrayBuffer()), { sheet: "Members" });
+      const workbookRows = await readSheet(Buffer.from(await file.arrayBuffer()), "Members");
       if (!workbookRows.length) return NextResponse.json({ error: "The Members worksheet is empty." }, { status: 422 });
       const receivedHeaders = workbookRows[0].map(cellToText);
       if (receivedHeaders.length !== MEMBER_IMPORT_HEADERS.length ||
