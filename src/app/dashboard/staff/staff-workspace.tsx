@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 type Staff = { id:string; employeeNumber:string; accessRole:string; jobTitle:string|null; status:string; firstName:string; lastName:string; email:string; branchName:string|null };
 type User = { id:string; name:string; email:string };
@@ -15,8 +15,8 @@ export default function StaffWorkspace(){
   const [employeeNumber,setEmployeeNumber]=useState(""); const [jobTitle,setJobTitle]=useState("");
   const [branchId,setBranchId]=useState(""); const [accessRole,setAccessRole]=useState("READ_ONLY");
   const [message,setMessage]=useState(""); const [busy,setBusy]=useState(false);
-  async function refresh(){const r=await fetch("/api/staff");const j=await r.json();if(r.ok)setData(j);else setMessage(j.error||"Unable to load staff records.");}
-  useEffect(()=>{void refresh();},[]);
+  const refresh=useCallback(async()=>{const r=await fetch("/api/staff");const j=await r.json();if(r.ok)setData(j);else setMessage(j.error||"Unable to load staff records.");},[]);
+  useEffect(()=>{void refresh();},[refresh]);
   async function create(event:React.FormEvent<HTMLFormElement>){
     event.preventDefault();setBusy(true);setMessage("");
     try{const r=await fetch("/api/staff",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({authUserId:userId,personId,employeeNumber,jobTitle,branchId,accessRole})});const j=await r.json();if(!r.ok)throw new Error(j.error||"Staff profile could not be created.");setMessage("Staff profile created.");setUserId("");setPersonId("");setEmployeeNumber("");setJobTitle("");setBranchId("");setAccessRole("READ_ONLY");await refresh();}
