@@ -36,7 +36,7 @@ export default function Home() {
     <section className="main">
       <header className="topbar"><div className="crumb"><button className="mobile" onClick={()=>setOpen(true)}><Menu size={20}/></button>Workspace <span>/</span> <b>{active}</b></div><div className="top-actions"><label className="search"><Search size={16}/><input placeholder="Search anything..."/></label><button className="bell"><Bell size={19}/><i/></button><div className="user"><div>AD</div><span><b>Administrator</b><small>Super Admin</small></span><ChevronDown size={14}/></div></div></header>
       <div className="content">
-        <div className="welcome"><div><small>FRIDAY, 18 DECEMBER 2026</small><h1>Good evening, Administrator <em>✦</em></h1><p>Here is what is happening across your SACCO today.</p></div><div className="actions"><button><CalendarDays size={15}/> Last 30 days <ChevronDown size={13}/></button><button className="primary">＋ Quick action <ChevronDown size={13}/></button></div></div>
+        <div className="welcome"><div><small>DEMO DATA · FRIDAY, 18 DECEMBER 2026</small><h1>Good evening, Administrator <em>✦</em></h1><p>Here is what is happening across your SACCO today.</p></div><div className="actions"><button><CalendarDays size={15}/> Last 30 days <ChevronDown size={13}/></button><button className="primary">＋ Quick action <ChevronDown size={13}/></button></div></div>
         <div className="metrics">
           <article><div>Registered members <i className="blue"><Users size={18}/></i></div><strong>248</strong><small><b>↗ 8.2%</b> vs last month</small></article>
           <article><div>Active vehicles <i className="purple"><Truck size={18}/></i></div><strong>186</strong><small><b>↗ 5.4%</b> vs last month</small></article>
