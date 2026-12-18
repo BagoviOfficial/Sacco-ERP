@@ -19,6 +19,8 @@ jobs:
         uses: actions/setup-node@v6
         with:
           node-version-file: .nvmrc
+      - name: Synchronise lockfile
+        run: npm install --package-lock-only --ignore-scripts
       - name: Install dependencies
         run: npm ci
       - name: Generate database migrations
@@ -29,7 +31,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add package-lock.json drizzle
           if ! git diff --cached --quiet; then
-            git commit -m "chore: add dependency lockfile and initial database migration"
+            git commit -m "chore: update dependency lockfile and database migration"
             git push
           fi
       - name: Upload generated database artefacts

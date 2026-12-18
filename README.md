@@ -26,31 +26,28 @@ Dashboard and administration; people and membership; parcel stores; external ser
 - Next.js 16 Active LTS and React 19.
 - Node.js 26 Active LTS.
 - TypeScript 6.0.3, Tailwind CSS 4 and Lucide icons. TypeScript 6 is pinned for compatibility with the current Next.js ESLint peer range; TypeScript 7 will be adopted when the framework toolchain supports it.
-- PostgreSQL and Drizzle ORM (implementation phase).
-- Open-source dashboard/UI, spreadsheet and OCR tools.
-
-All production dependencies must be stable, exact-version pinned and licence-reviewed. No canary, beta or experimental packages.
+- PostgreSQL and Drizzle ORM.
+- read-excel-file and write-excel-file for XLSX parsing and generation. Both are MIT-licensed packages with active upstream releases; exact versions are pinned in package.json.
+- All production dependencies must be stable, exact-version pinned and licence-reviewed. No canary, beta or experimental packages.
 
 ## Local development
-
 1. Install Node.js 26 LTS and PostgreSQL.
-2. Copy `.env.example` to `.env.local` and set `DATABASE_URL`.
-3. Generate `BETTER_AUTH_SECRET` with `openssl rand -base64 32`.
-4. Install packages with `npm install`.
-5. Apply the committed Drizzle migration with `npm run db:migrate`. Run `npm run db:generate` only after changing the schema.
-6. Create the first administrator with `npm run auth:create-admin -- --email admin@example.com --name "SACCO Administrator"`. The CLI prompts for a password when omitted.
-7. Start the application with `npm run dev`.
+2. Copy .env.example to .env.local and set DATABASE_URL.
+3. Generate BETTER_AUTH_SECRET with openssl rand -base64 32.
+4. Install packages with npm install.
+5. Apply the committed Drizzle migration with npm run db:migrate. Run npm run db:generate only after changing the schema.
+6. Create the first administrator with npm run auth:create-admin -- --email admin@example.com --name "SACCO Administrator". The CLI prompts for a password when omitted.
+7. Start the application with npm run dev.
 
-Public sign-up is disabled. Administrator accounts must be provisioned deliberately. Keep the database and auth secrets private.
+## Member registration
+The authenticated membership workspace supports single-member registration and bulk Excel registration. Administrators download the XLSX template, complete it offline, and upload it for validation. The preview identifies invalid rows and duplicates against both the workbook and existing database records. Confirmation revalidates the submitted data and creates all memberships in one database transaction; a failed confirmation does not partially import the batch. New memberships begin in PENDING status. The workbook is limited to 5 MB and 500 member rows. Only the .xlsx format is accepted.
 
-## First operational workflow
-
-The authenticated membership workspace supports single-member registration and a recent-members list. It reuses a person record when the supplied phone/email matches exactly, rejects ambiguous matches and prevents a person from receiving a second membership record. New membership records begin in PENDING status. Bulk Excel registration is the next planned enhancement.
+The import supports matching an existing person by exact phone or email when that person has no membership yet. Ambiguous matches and existing members are rejected for manual resolution. Branch assignment is optional and uses an existing branch code.
 
 ## Repository status
-The initial Next.js dashboard shell and project documentation have been committed. Dashboard figures are illustrative sample data. The Better Auth sign-in foundation and protected dashboard route are now implemented in code. The initial PostgreSQL schema, Drizzle migration and npm lockfile are committed. The migration has not yet been applied to a live SACCO database, and authentication still needs an integration test against PostgreSQL. Business workflows and external integrations are not yet implemented. The Kiranism dashboard starter is selected as the open-source design foundation; the current shell is an early project-specific prototype pending full template adoption.
+The initial Next.js dashboard shell, Better Auth sign-in foundation, protected dashboard, PostgreSQL schema, Drizzle migration and npm lockfile are committed. Single-member registration and two-stage bulk Excel member import are implemented in code. The migration has not yet been applied to a live SACCO database, and authentication and bulk import still need integration testing against PostgreSQL. Dashboard figures remain illustrative sample data. Parcel-store, fleet, compliance, finance, communication and other business workflows are not yet implemented. The Kiranism dashboard starter is selected as the open-source design foundation; the current shell is an early project-specific prototype pending full template adoption.
 
-See [requirements](docs/requirements.md), [architecture](docs/architecture.md), [dependency policy](docs/dependency-policy.md), [data model](docs/data-model.md) and [roadmap](docs/roadmap.md).
+See docs/requirements.md, docs/architecture.md, docs/dependency-policy.md, docs/data-model.md and docs/roadmap.md.
 
 ## Security
 Do not commit secrets, credentials, production data, identity documents or real member information. Use environment variables for secrets. Validate uploaded files, store them privately and enforce role-based access.
