@@ -1,15 +1,13 @@
 import { NextResponse } from "next/server";
-import { headers } from "next/headers";
 import writeExcelFile from "write-excel-file/node";
-import { auth, assertAuthEnvironment } from "@/lib/auth";
+import { requirePermission } from "@/lib/operations";
 import { MEMBER_IMPORT_HEADERS } from "@/lib/member-import";
 
 export const runtime = "nodejs";
 
 export async function GET() {
-  assertAuthEnvironment();
-  const session = await auth.api.getSession({ headers: await headers() });
-  if (!session) return NextResponse.json({ error: "Unauthorised" }, { status: 401 });
+  const session = await requirePermission("membership:write");
+  if (!session) return NextResponse.json({ error: "Unauthorised or insufficient permissions." }, { status: 403 });
 
   const workbook = await writeExcelFile([
     { sheet: "Members", data: [MEMBER_IMPORT_HEADERS.map((header) => ({ value: header, type: String }))] },

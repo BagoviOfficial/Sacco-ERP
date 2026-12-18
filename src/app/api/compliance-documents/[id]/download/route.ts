@@ -5,13 +5,13 @@ import { NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
 import { getDatabase } from "@/db";
 import { complianceDocuments } from "@/db/schema";
-import { requireOperationsSession } from "@/lib/operations";
+import { requirePermission } from "@/lib/operations";
 
 export const runtime = "nodejs";
 
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
-  const session = await requireOperationsSession();
-  if (!session) return NextResponse.json({ error: "Unauthorised" }, { status: 401 });
+  const session = await requirePermission("documents:read");
+  if (!session) return NextResponse.json({ error: "Unauthorised or insufficient permissions." }, { status: 403 });
   const { id } = await params;
   const [document] = await getDatabase().select({
     storageKey: complianceDocuments.storageKey, originalFileName: complianceDocuments.originalFileName,
