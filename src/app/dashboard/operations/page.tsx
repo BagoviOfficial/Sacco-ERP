@@ -1,7 +1,6 @@
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { desc, eq } from "drizzle-orm";
-import { auth, assertAuthEnvironment } from "@/lib/auth";
+import { requirePermission } from "@/lib/operations";
 import { getDatabase } from "@/db";
 import { branches, parcelStoreOwners, parcelStores, people, serviceCustomers, truckOwners } from "@/db/schema";
 import OperationsWorkspace from "./operations-workspace";
@@ -9,9 +8,8 @@ import OperationsWorkspace from "./operations-workspace";
 export const dynamic = "force-dynamic";
 
 export default async function OperationsPage() {
-  assertAuthEnvironment();
-  const session = await auth.api.getSession({ headers: await headers() });
-  if (!session) redirect("/sign-in");
+  const session = await requirePermission("operations:read");
+  if (!session) redirect("/dashboard/access-denied");
   const db = getDatabase();
   const [stores, customers, owners, branchOptions] = await Promise.all([
     db.select({

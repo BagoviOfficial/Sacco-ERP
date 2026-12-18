@@ -1,9 +1,8 @@
 import Link from "next/link";
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { desc, eq } from "drizzle-orm";
 import { ArrowLeft, Users } from "lucide-react";
-import { auth, assertAuthEnvironment } from "@/lib/auth";
+import { requirePermission } from "@/lib/operations";
 import { getDatabase } from "@/db";
 import { branches, memberships, people } from "@/db/schema";
 import MemberRegistrationForm from "./member-registration-form";
@@ -12,9 +11,8 @@ import MemberBulkImport from "./member-bulk-import";
 export const dynamic = "force-dynamic";
 
 export default async function MembersPage() {
-  assertAuthEnvironment();
-  const session = await auth.api.getSession({ headers: await headers() });
-  if (!session) redirect("/sign-in");
+  const session = await requirePermission("membership:read");
+  if (!session) redirect("/dashboard/access-denied");
   const db = getDatabase();
   const rows = await db.select({
     id: memberships.id, memberNumber: memberships.memberNumber,

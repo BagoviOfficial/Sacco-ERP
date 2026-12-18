@@ -1,7 +1,6 @@
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { asc, desc, eq, isNull } from "drizzle-orm";
-import { auth, assertAuthEnvironment } from "@/lib/auth";
+import { requirePermission } from "@/lib/operations";
 import { getDatabase } from "@/db";
 import { complianceDocuments, complianceRecords, ocrExtractions, people, truckOwners, vehicleOwnerships, vehicles } from "@/db/schema";
 import FleetWorkspace from "./fleet-workspace";
@@ -10,9 +9,8 @@ import DocumentWorkspace from "./document-workspace";
 export const dynamic = "force-dynamic";
 
 export default async function FleetPage() {
-  assertAuthEnvironment();
-  const session = await auth.api.getSession({ headers: await headers() });
-  if (!session) redirect("/sign-in");
+  const session = await requirePermission("fleet:read");
+  if (!session) redirect("/dashboard/access-denied");
   const db = getDatabase();
   const [fleet, owners, records, documents, ownershipHistory, extractions] = await Promise.all([
     db.select({
