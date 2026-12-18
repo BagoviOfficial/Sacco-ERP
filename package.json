@@ -13,7 +13,6 @@
     "typecheck": "tsc --noEmit",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
-    "auth:generate": "npx auth@latest generate --config src/lib/auth.ts --output src/db/auth-schema.ts",
     "auth:create-admin": "npx auth@latest create-admin --config src/lib/auth.ts"
   },
   "dependencies": {
