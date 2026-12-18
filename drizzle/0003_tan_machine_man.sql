@@ -1,0 +1,1 @@
+ALTER TABLE "staff_profiles" ADD COLUMN "access_role" varchar(30) DEFAULT 'READ_ONLY' NOT NULL;
