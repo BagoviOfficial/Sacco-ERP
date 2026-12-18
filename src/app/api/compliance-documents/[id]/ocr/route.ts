@@ -3,7 +3,7 @@ import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { getDatabase } from "@/db";
 import { complianceDocuments, ocrExtractions } from "@/db/schema";
-import { requireOperationsSession } from "@/lib/operations";
+import { requirePermission } from "@/lib/operations";
 
 const schema = z.object({ extractedText: z.string().trim().min(5).max(30000) });
 
@@ -23,8 +23,8 @@ function extractFields(text: string): Record<string, string | null> {
 }
 
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
-  const session = await requireOperationsSession();
-  if (!session) return NextResponse.json({ error: "Unauthorised" }, { status: 401 });
+  const session = await requirePermission("documents:write");
+  if (!session) return NextResponse.json({ error: "Unauthorised or insufficient permissions." }, { status: 403 });
   const { id } = await params;
   let payload: unknown;
   try { payload = await request.json(); } catch { return NextResponse.json({ error: "Invalid JSON." }, { status: 400 }); }

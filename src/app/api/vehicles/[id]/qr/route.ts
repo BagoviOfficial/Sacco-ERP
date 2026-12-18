@@ -3,11 +3,11 @@ import { NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
 import { getDatabase } from "@/db";
 import { vehicles } from "@/db/schema";
-import { requireOperationsSession } from "@/lib/operations";
+import { requirePermission } from "@/lib/operations";
 
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
-  const session = await requireOperationsSession();
-  if (!session) return NextResponse.json({ error: "Unauthorised" }, { status: 401 });
+  const session = await requirePermission("fleet:write");
+  if (!session) return NextResponse.json({ error: "Unauthorised or insufficient permissions." }, { status: 403 });
   const { id } = await params;
   const token = randomBytes(32).toString("hex");
   const hash = createHash("sha256").update(token).digest("hex");
