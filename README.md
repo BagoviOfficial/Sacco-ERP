@@ -22,17 +22,19 @@ Dashboard and administration; people and membership; parcel stores; external ser
 - Vehicle compliance records belong to vehicles, not memberships.
 - OCR extracts fields such as registration numbers, policy numbers and dates. Staff review and approve the extracted information.
 
-## Technology direction
-Next.js 16 Active LTS, React 19, TypeScript, Node.js 24 LTS, PostgreSQL, Drizzle ORM, Zod and open-source UI, spreadsheet and OCR tools. Production dependencies must be stable, pinned and licence-reviewed. No canary, beta or experimental packages.
+## Technology baseline
+- Next.js 16 Active LTS and React 19.
+- Node.js 26 Active LTS.
+- TypeScript 7, Tailwind CSS 4 and Lucide icons.
+- PostgreSQL and Drizzle ORM (implementation phase).
+- Open-source dashboard/UI, spreadsheet and OCR tools.
+
+All production dependencies must be stable, exact-version pinned and licence-reviewed. No canary, beta or experimental packages.
 
 ## Repository status
-The initial Next.js dashboard foundation and project documentation have been committed. Dashboard figures are illustrative sample data; business modules, database connectivity, authentication and integrations are not yet implemented.
+The initial Next.js dashboard shell and project documentation have been committed. Dashboard figures are illustrative sample data. Database connectivity, authentication, business workflows and external integrations are not yet implemented. The Kiranism dashboard starter is selected as the open-source design foundation; the current shell is an early project-specific prototype pending full template adoption.
 
-See:
-- [Requirements](docs/requirements.md)
-- [Architecture decisions](docs/architecture.md)
-- [Open-source dependency policy](docs/dependency-policy.md)
-- [Implementation roadmap](docs/roadmap.md)
+See [requirements](docs/requirements.md), [architecture](docs/architecture.md), [dependency policy](docs/dependency-policy.md), [data model](docs/data-model.md) and [roadmap](docs/roadmap.md).
 
 ## Security
 Do not commit secrets, credentials, production data, identity documents or real member information. Use environment variables for secrets. Validate uploaded files, store them privately and enforce role-based access.
