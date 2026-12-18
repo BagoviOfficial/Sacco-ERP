@@ -5,10 +5,9 @@ import * as schema from "./schema";
 const globalForDatabase = globalThis as unknown as { pool?: Pool };
 
 export function getDatabase() {
-  const connectionString = process.env.DATABASE_URL;
-  if (!connectionString) {
-    throw new Error("DATABASE_URL is not configured.");
-  }
+  const connectionString =
+    process.env.DATABASE_URL ??
+    "postgresql://postgres:postgres@127.0.0.1:5432/sacco_erp";
 
   const pool = globalForDatabase.pool ?? new Pool({ connectionString });
   globalForDatabase.pool = pool;
