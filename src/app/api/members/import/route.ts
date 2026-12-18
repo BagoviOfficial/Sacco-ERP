@@ -26,13 +26,16 @@ async function checkDatabaseConflicts(rows: MemberImportPreviewRow[]) {
   const phones = [...new Set(validRows.map((row) => row.data.phone))];
   const emails = [...new Set(validRows.map((row) => row.data.email).filter(Boolean))];
   const branchCodesToCheck = [...new Set(validRows.map((row) => row.data.branchCode).filter(Boolean))];
+  const memberNumbers = [...new Set(validRows.map((row) => row.data.memberNumber))];
   const contactCondition = or(inArray(people.phone, phones), ...(emails.length ? [inArray(people.email, emails)] : []));
-  const [existingPeople, existingBranches] = await Promise.all([
+  const [existingPeople, existingBranches, existingMemberNumbers] = await Promise.all([
     db.select({ id: people.id, phone: people.phone, email: people.email }).from(people).where(contactCondition),
     branchCodesToCheck.length
       ? db.select({ id: branches.id, code: branches.code }).from(branches).where(inArray(branches.code, branchCodesToCheck))
-      : Promise.resolve([])
+      : Promise.resolve([]),
+    db.select({ memberNumber: memberships.memberNumber }).from(memberships).where(inArray(memberships.memberNumber, memberNumbers))
   ]);
+  const existingMemberNumberSet = new Set(existingMemberNumbers.map((membership) => membership.memberNumber));
   const existingIds = existingPeople.map((person) => person.id);
   const existingMemberships = existingIds.length
     ? await db.select({ personId: memberships.personId }).from(memberships).where(inArray(memberships.personId, existingIds))
@@ -43,6 +46,7 @@ async function checkDatabaseConflicts(rows: MemberImportPreviewRow[]) {
   return rows.map((row) => {
     if (!row.data) return row;
     const errors = [...row.errors];
+    if (existingMemberNumberSet.has(row.data.memberNumber)) errors.push("This member number is already in use.");
     if (row.data.branchCode && !branchCodes.has(row.data.branchCode)) errors.push(`Branch code "${row.data.branchCode}" was not found.`);
     const matches = existingPeople.filter((person) =>
       person.phone === row.data?.phone ||
@@ -112,6 +116,10 @@ export async function POST(request: Request) {
         ? await tx.select({ personId: memberships.personId }).from(memberships).where(inArray(memberships.personId, existingIds))
         : [];
       const memberPersonIds = new Set(existingMemberships.map((membership) => membership.personId));
+      const memberNumbers = [...new Set(rows.map((row) => row.memberNumber))];
+      const existingMemberNumbers = await tx.select({ memberNumber: memberships.memberNumber })
+        .from(memberships).where(inArray(memberships.memberNumber, memberNumbers));
+      if (existingMemberNumbers.length) throw new Error("A member number in this import is already in use.");
       const branchCodes = [...new Set(rows.map((row) => row.branchCode).filter(Boolean))];
       const foundBranches = branchCodes.length
         ? await tx.select({ id: branches.id, code: branches.code }).from(branches).where(inArray(branches.code, branchCodes))
@@ -152,7 +160,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ imported: created.length, members: created }, { status: 201 });
   } catch (error) {
     const message = error instanceof Error ? error.message : "";
-    if (message.includes("Unknown branch code")) return NextResponse.json({ error: message }, { status: 409 });
+    if (message.includes("Unknown branch code") || message.includes("member number in this import")) return NextResponse.json({ error: message }, { status: 409 });
     const databaseError = error as { code?: string };
     if (databaseError.code === "23505") return NextResponse.json({ error: "A member number or person record changed while this import was being confirmed. Upload the workbook again to refresh validation." }, { status: 409 });
     return NextResponse.json({ error: "The import was not saved. No members were added; review the workbook and try again." }, { status: 409 });
