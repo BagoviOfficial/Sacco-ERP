@@ -6,7 +6,7 @@ import { and, desc, eq } from "drizzle-orm";
 import { z } from "zod";
 import { getDatabase } from "@/db";
 import { complianceDocuments, complianceRecords, vehicles } from "@/db/schema";
-import { requireOperationsSession } from "@/lib/operations";
+import { requirePermission } from "@/lib/operations";
 
 export const runtime = "nodejs";
 const MAX_FILE_SIZE = 10 * 1024 * 1024;
@@ -22,8 +22,8 @@ function validFile(bytes: Buffer, mime: string) {
 }
 
 export async function GET() {
-  const session = await requireOperationsSession();
-  if (!session) return NextResponse.json({ error: "Unauthorised" }, { status: 401 });
+  const session = await requirePermission("documents:read");
+  if (!session) return NextResponse.json({ error: "Unauthorised or insufficient permissions." }, { status: 403 });
   const rows = await getDatabase().select({
     id: complianceDocuments.id, vehicleId: complianceDocuments.vehicleId,
     complianceRecordId: complianceDocuments.complianceRecordId,
@@ -37,8 +37,8 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
-  const session = await requireOperationsSession();
-  if (!session) return NextResponse.json({ error: "Unauthorised" }, { status: 401 });
+  const session = await requirePermission("documents:write");
+  if (!session) return NextResponse.json({ error: "Unauthorised or insufficient permissions." }, { status: 403 });
   let form: FormData;
   try { form = await request.formData(); } catch { return NextResponse.json({ error: "Invalid multipart upload." }, { status: 400 }); }
   const file = form.get("file");
