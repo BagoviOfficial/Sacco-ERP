@@ -234,3 +234,19 @@ export const authVerification = pgTable("auth_verification", {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow()
 }, (table) => [index("auth_verification_identifier_idx").on(table.identifier)]);
+
+export const staffProfiles = pgTable("staff_profiles", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  authUserId: text("auth_user_id").notNull().references(() => authUser.id, { onDelete: "cascade" }),
+  personId: uuid("person_id").notNull().references(() => people.id),
+  employeeNumber: varchar("employee_number", { length: 40 }).notNull(),
+  branchId: uuid("branch_id").references(() => branches.id),
+  jobTitle: varchar("job_title", { length: 100 }),
+  status: varchar("status", { length: 20 }).notNull().default("ACTIVE"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow()
+}, (table) => [
+  uniqueIndex("staff_profiles_auth_user_uq").on(table.authUserId),
+  uniqueIndex("staff_profiles_person_uq").on(table.personId),
+  uniqueIndex("staff_profiles_employee_number_uq").on(table.employeeNumber),
+  index("staff_profiles_branch_idx").on(table.branchId)
+]);

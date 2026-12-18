@@ -43,6 +43,10 @@ All production dependencies must be stable, exact-version pinned and licence-rev
 
 Public sign-up is disabled. Administrator accounts must be provisioned deliberately. Keep the database and auth secrets private.
 
+## First operational workflow
+
+The authenticated membership workspace supports single-member registration and a recent-members list. It reuses a person record when the supplied phone/email matches exactly, rejects ambiguous matches and prevents a person from receiving a second membership record. New membership records begin in PENDING status. Bulk Excel registration is the next planned enhancement.
+
 ## Repository status
 The initial Next.js dashboard shell and project documentation have been committed. Dashboard figures are illustrative sample data. The Better Auth sign-in foundation and protected dashboard route are now implemented in code. Database migrations still need to be generated and applied; authentication must be verified against a real PostgreSQL instance before production use. Business workflows and external integrations are not yet implemented. The Kiranism dashboard starter is selected as the open-source design foundation; the current shell is an early project-specific prototype pending full template adoption.
 
