@@ -1,41 +1,22 @@
-# Initial Data Model
+# Data Model
 
-## Entities
-- Person: canonical identity and contact details.
-- AuthUser: staff login identity, email and authentication role.
-- StaffProfile: links an AuthUser to a Person, employee number, job title and branch.
-- Membership: optional SACCO membership linked to Person; member number, category, branch and status.
-- Branch: SACCO branch.
-- ParcelStore: store/business record linked to a branch.
-- ParcelStoreOwner: links people to parcel stores as owners, with ownership role and dates.
-- StoreOperator: links Person to ParcelStore with role and dates.
-- ServiceCustomer: service and billing relationship linked to a person, independent of membership.
-- TruckOwner: independent truck-owner profile linked to a Person.
-- Vehicle: registration number, vehicle details and operating status.
-- VehicleOwnership: links vehicle to person/organisation independently of Membership.
-- ComplianceRecord: vehicle-linked KeNHA permit, inspection or commercial insurance record.
-- ComplianceDocument: private vehicle-linked file metadata, storage key, MIME type, checksum and uploader.
-- OCRExtraction: extracted fields, engine/version, confidence where available, review state and corrections.
-- Invoice, InvoiceLine and Payment: service charges and settlement records.
-- Notification and NotificationAttempt: template, recipient, schedule, provider and delivery result.
-- UserRole and Permission: granular access control (planned; initial authentication currently uses administrator/user roles).
-- AuditEvent: actor, action, target, timestamp and safe metadata.
-- SystemSetting and ConfigurationHistory: typed settings and change history.
+## Identity and membership
+- `people` is the canonical person record.
+- `memberships` links a person to SACCO membership; service access does not imply membership.
+- `service_customers` records non-member customers.
+- `truck_owners` records independent truck-owner profiles and links to a person.
 
-## Relationship rules
-- A person may have zero or one active membership.
-- A person may be a member, service customer, parcel-store owner and/or truck owner independently.
-- A person may have multiple parcel-store ownership and operator links.
-- A person may own multiple vehicles.
-- A vehicle may have multiple compliance records.
-- Compliance records may have multiple private document attachments; OCR extractions are stored separately from compliance approval.
-- ServiceCustomer is independent of Membership; a non-member can buy SACCO services.
-- Membership conversion reuses the same Person.
-- Vehicle must not require a Membership foreign key.
+## Parcel operations
+- `parcel_stores` records outlets and optional branch allocation.
+- `parcel_store_owners` links one or more people to a store.
+- `store_operators` supports future operator assignment.
 
-## Integrity
-- Normalised active vehicle registration numbers must be unique; define transfer/history handling explicitly.
-- Membership, service-customer, truck-owner and store codes/numbers must be unique.
-- Define secure handling and uniqueness rules for identity numbers before implementation.
-- Payment/provider references must be idempotent.
-- Store timestamps consistently; display using configured timezone (default Africa/Nairobi).
+## Fleet and compliance
+- `vehicles` stores a unique normalised registration number, make/model, class, body type and operational status.
+- `vehicle_ownerships` links vehicles to people over effective date ranges; current ownership rows have no end date. The initial registration workflow links the selected truck owner's person record.
+- `compliance_records` stores KeNHA permit, vehicle inspection and commercial insurance references, issuers, issue/effective/expiry dates, notes and review status. New records default to pending review.
+- `compliance_documents` and `ocr_extractions` provide the schema foundation for private document storage and human-reviewed OCR; upload and OCR workflows are not yet implemented.
+
+## Authentication
+- Better Auth identity tables are separate from SACCO people records.
+- Staff profiles link authenticated users to people and branches.
