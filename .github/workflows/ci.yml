@@ -21,6 +21,15 @@ jobs:
           node-version-file: .nvmrc
       - name: Install dependencies
         run: npm install
+      - name: Generate database migrations
+        run: npm run db:generate
+      - name: Upload generated database artefacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: sacco-erp-generated-db
+          path: |
+            package-lock.json
+            drizzle/
       - name: Lint
         run: npm run lint
       - name: Type-check
