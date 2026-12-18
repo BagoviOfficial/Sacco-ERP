@@ -3,13 +3,13 @@ import { and, eq, isNull } from "drizzle-orm";
 import { z } from "zod";
 import { getDatabase } from "@/db";
 import { truckOwners, vehicleOwnerships, vehicles } from "@/db/schema";
-import { requireOperationsSession } from "@/lib/operations";
+import { requirePermission } from "@/lib/operations";
 
 const schema = z.object({ truckOwnerId: z.string().uuid(), effectiveDate: z.string().date() });
 
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
-  const session = await requireOperationsSession();
-  if (!session) return NextResponse.json({ error: "Unauthorised" }, { status: 401 });
+  const session = await requirePermission("fleet:write");
+  if (!session) return NextResponse.json({ error: "Unauthorised or insufficient permissions." }, { status: 403 });
   const { id } = await params;
   let payload: unknown;
   try { payload = await request.json(); } catch { return NextResponse.json({ error: "Invalid JSON." }, { status: 400 }); }
