@@ -3,7 +3,7 @@
 import { authClient } from "@/lib/auth-client";
 import { useRouter } from "next/navigation";
 
-import { Activity, ArrowUpRight, Bell, BusFront, CalendarDays, CheckCircle2, ChevronDown, CircleAlert, ClipboardCheck, FileText, LayoutDashboard, Menu, MoreHorizontal, Package, Search, Settings2, ShieldCheck, Truck, Users, WalletCards } from "lucide-react";
+import { Activity, Bell, BusFront, CalendarDays, CheckCircle2, ChevronDown, CircleAlert, ClipboardCheck, FileText, LayoutDashboard, Menu, MoreHorizontal, Package, Search, Settings2, ShieldCheck, Truck, Users, WalletCards } from "lucide-react";
 import { useState } from "react";
 
 const links = [

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ArrowLeft, Package, Truck, UserRound, Plus, Store } from "lucide-react";
 
 type Contact = { firstName:string; middleName:string; lastName:string; phone:string; email:string };
-type StoreRow = {id:string;storeCode:string;name:string;address:string|null;phone:string;status:string;branchName:string|null;ownerFirstName:string|null;ownerLastName:string|null};
+type StoreRow = {id:string;storeCode:string;name:string;address:string|null;phone:string|null;status:string;branchName:string|null;ownerFirstName:string|null;ownerLastName:string|null};
 type CustomerRow = {id:string;customerNumber:string;status:string;firstName:string;lastName:string;phone:string|null;email:string|null};
 type OwnerRow = {id:string;ownerNumber:string;ownerType:string;status:string;firstName:string;lastName:string;phone:string|null;email:string|null};
 type Branch = {id:string;code:string;name:string};
