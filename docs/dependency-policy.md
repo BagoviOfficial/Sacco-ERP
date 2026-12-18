@@ -9,19 +9,27 @@
 7. Keep dependency count small and remove unused packages.
 8. Reassess dependencies during maintenance and major upgrades.
 
-## Initial shortlist — verify before installation
-| Need | Candidate | Licence |
+## Selected and candidate modules
+| Need | Candidate | Licence / decision |
 |---|---|---|
-| Admin dashboard | Kiranism Next Shadcn Dashboard Starter | MIT |
-| UI primitives | shadcn/ui + Base UI | Open source |
-| Icons | Lucide React | ISC |
+| Admin dashboard | Kiranism Next Shadcn Dashboard Starter v2 | MIT; selected as dashboard foundation |
+| UI primitives | shadcn/ui + Base UI | Open source; use required components only |
+| Icons | Lucide React 1.94.0 | ISC |
 | Database | PostgreSQL | PostgreSQL Licence |
-| ORM | Drizzle ORM | MIT |
-| Validation | Zod | MIT |
-| Authentication | Better Auth | MIT |
-| XLSX | ExcelJS | MIT |
-| Image OCR | Tesseract.js | Apache-2.0 |
-| Searchable PDF text | PDF.js | Apache-2.0 |
-| QR generation | qrcode | MIT |
+| ORM | Drizzle ORM 0.45 stable line | Apache-2.0; use stable 0.x, not release candidates |
+| Authentication | Better Auth | MIT; verify framework support and advisories at integration |
+| OCR engine | Tesseract 5.5.5 CLI | Apache-2.0; maintained native engine |
+| Searchable PDF text | PDF.js 6.5.438 | Apache-2.0 |
+| Scanned PDF rendering | Poppler utilities | Open source; install from supported OS packages |
+| Spreadsheet import/export | Selection pending | Must pass maintenance, security and licence review before adoption |
 
-No mandatory paid dashboard, authentication or OCR provider. Retain third-party licence notices when reusing code.
+Tesseract.js is not selected: its own documentation states that it does not support PDF input. Use the maintained Tesseract engine with a simple server-side process, and use PDF.js/Poppler for PDF handling.
+
+## Explicit exclusions
+- No mandatory paid dashboard, authentication or OCR provider.
+- No closed-source proprietary module where a suitable maintained open-source alternative exists.
+- No unmaintained template simply because it looks attractive.
+- No third-party code copied without retaining required licence notices.
+
+Dashboard source: https://github.com/Kiranism/next-shadcn-dashboard-starter
+Live demo: https://shadcn-dashboard.kiranism.dev
