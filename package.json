@@ -12,7 +12,9 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "drizzle-kit migrate"
+    "db:migrate": "drizzle-kit migrate",
+    "auth:generate": "npx auth@latest generate --config src/lib/auth.ts --output src/db/auth-schema.ts",
+    "auth:create-admin": "npx auth@latest create-admin --config src/lib/auth.ts"
   },
   "dependencies": {
     "lucide-react": "1.94.0",
@@ -22,7 +24,8 @@
     "better-auth": "1.7.30",
     "drizzle-orm": "0.45.4",
     "pg": "8.23.1",
-    "zod": "4.6.7"
+    "zod": "4.6.7",
+    "@better-auth/drizzle-adapter": "1.7.30"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "4.3.5",
